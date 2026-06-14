@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет - TimurStore</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Дополнительные стили для платежей */
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+        }
+        .payment-item:hover {
+            background: #f8f9fa;
+        }
+        .payment-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .payment-status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .payment-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .payment-status.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .receipt-modal-content {
+            max-width: 500px;
+            background: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+        .receipt-seller {
+            background: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .receipt-items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .receipt-items-table th,
+        .receipt-items-table td {
+            padding: 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .receipt-items-table th {
+            background: #f0f0f0;
+        }
+        .receipt-qr {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .receipt-qr img {
+            width: 120px;
+            height: 120px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .order-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .order-status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .order-status-processing {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .order-status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .order-status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-laptop-code"></i>
+                <span>TimurStore</span>
+            </div>
+            <div class="nav-links">
+                <span class="user-info" id="userEmail"></span>
+                <button id="logoutBtn" class="btn btn-danger">Выйти</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="catalog">Каталог товаров</button>
+            <button class="tab" data-tab="cart">Корзина (<span id="cartCount">0</span>)</button>
+            <button class="tab" data-tab="orders">Мои заказы</button>
+            <button class="tab" data-tab="payments">Платежи</button>
+            <button class="tab" data-tab="returns">Возвраты</button>
+            <button class="tab" data-tab="profile">Профиль</button>
+        </div>
+
+        <!-- Каталог -->
+        <div id="catalog" class="tab-content active">
+            <div class="card">
+                <h2>Каталог товаров</h2>
+                <div class="filters">
+                    <input type="text" id="searchInput" placeholder="Поиск товаров..." class="form-control">
+                    <select id="categoryFilter" class="form-control">
+                        <option value="">Все категории</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid" id="productsContainer"></div>
+        </div>
+
+        <!-- Корзина -->
+        <div id="cart" class="tab-content">
+            <div class="card">
+                <h2>Корзина покупок</h2>
+                <div id="emptyCart">
+                    <p>Ваша корзина пуста</p>
+                </div>
+                <div id="cartContent" class="hidden">
+                    <div id="cartItems"></div>
+                    <div class="cart-total">
+                        <h3>Итого: <span id="cartTotal">0</span> руб.</h3>
+                        <div class="cart-actions">
+                            <button class="btn btn-danger" onclick="clearCart()">Очистить корзину</button>
+                            <button class="btn btn-success" onclick="checkout()">Оформить заказ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Заказы -->
+        <div id="orders" class="tab-content">
+            <div class="card">
+                <h2>История заказов</h2>
+                <div id="ordersContainer"></div>
+            </div>
+        </div>
+
+        <!-- Платежи -->
+        <div id="payments" class="tab-content">
+            <div class="card">
+                <h2>Мои платежи</h2>
+                <div class="stats-grid" id="paymentStats"></div>
+                <div id="userPaymentsList"></div>
+                <div style="margin-top: 1rem; text-align: center;">
+                    <a href="payments-history.html" class="btn btn-primary">Вся история платежей</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Возвраты -->
+        <div id="returns" class="tab-content">
+            <div class="card">
+                <h2>Создать заявку на возврат</h2>
+                <form id="returnForm">
+                    <div class="form-group">
+                        <label for="returnOrder">Заказ:</label>
+                        <select id="returnOrder" name="order_id" class="form-control" required>
+                            <option value="">Выберите заказ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnProduct">Товар:</label>
+                        <select id="returnProduct" name="product_id" class="form-control" required>
+                            <option value="">Выберите товар</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnQuantity">Количество:</label>
+                        <input type="number" id="returnQuantity" name="quantity" min="1" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="returnReason">Причина возврата:</label>
+                        <textarea id="returnReason" name="reason" rows="3" required class="form-control" placeholder="Опишите причину возврата..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Создать заявку</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>Мои заявки на возврат</h2>
+                <table class="table">
+                    <thead>
+                        <tr><th>ID</th><th>Заказ</th><th>Товар</th><th>Количество</th><th>Причина</th><th>Статус</th><th>Дата</th></thead>
+                    <tbody id="returnsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Профиль -->
+        <div id="profile" class="tab-content">
+            <div class="card">
+                <h2>Личные данные</h2>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="profileEmail">Email:</label>
+                        <input type="email" id="profileEmail" disabled class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="profileName">ФИО:</label>
+                        <input type="text" id="profileName" name="full_name" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="profilePhone">Телефон:</label>
+                        <input type="tel" id="profilePhone" name="phone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="profileAddress">Адрес:</label>
+                        <textarea id="profileAddress" name="address" rows="3" class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для чека -->
+    <div id="receiptModal" class="modal" style="display: none;">
+        <div class="modal-content receipt-modal-content">
+            <span onclick="closeReceiptModal()" style="float: right; cursor: pointer; font-size: 24px;">&times;</span>
+            <div id="receiptContent"></div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="printReceipt()">Печать чека</button>
+                <button class="btn btn-secondary" onclick="closeReceiptModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/user.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</body>
+</html>

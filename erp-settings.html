@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки ERP - TimurStore</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.7rem;
+            font-size: 0.8rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .tab:hover {
+            background: #f0f0f0;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Карточки */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* Таблицы */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Статусы */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Сетка статистики */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Уведомления */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        .toast.warning {
+            background: #f39c12;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Логи */
+        .log-entry {
+            padding: 0.75rem;
+            border-bottom: 1px solid #eee;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry.success {
+            border-left: 3px solid #27ae60;
+            background: #f0fff4;
+        }
+
+        .log-entry.error {
+            border-left: 3px solid #e74c3c;
+            background: #fff5f5;
+        }
+
+        .log-entry.warning {
+            border-left: 3px solid #f39c12;
+            background: #fffbf0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .connection-card {
+            border: 1px solid #e0e0e0;
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .connection-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .connection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .sync-progress {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .sync-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-plug"></i>
+                <span>Интеграция с ERP-системой</span>
+            </div>
+            <div class="nav-links">
+                <span class="user-info" id="adminEmail"></span>
+                <a href="admin.html" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Назад в админку
+                </a>
+                <button id="logoutBtn" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="connections">
+                <i class="fas fa-plug"></i> Подключения
+            </button>
+            <button class="tab" data-tab="sync">
+                <i class="fas fa-sync"></i> Синхронизация
+            </button>
+            <button class="tab" data-tab="logs">
+                <i class="fas fa-history"></i> Логи
+            </button>
+            <button class="tab" data-tab="webhooks">
+                <i class="fas fa-webhook"></i> Webhooks
+            </button>
+        </div>
+
+        <!-- Вкладка: Подключения -->
+        <div id="connections" class="tab-content active">
+            <div class="card">
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showAddConnectionModal()">
+                        <i class="fas fa-plus"></i> Добавить подключение
+                    </button>
+                    <button class="btn btn-info" onclick="refreshConnections()">
+                        <i class="fas fa-sync"></i> Обновить
+                    </button>
+                </div>
+                <div id="connectionsList"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Синхронизация -->
+        <div id="sync" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> Статистика синхронизации</h2>
+                <div class="stats-grid" id="syncStats"></div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-tasks"></i> Очередь задач</h2>
+                <div id="queueList"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Логи -->
+        <div id="logs" class="tab-content">
+            <div class="card">
+                <div class="quick-actions">
+                    <button class="btn btn-warning" onclick="clearLogs()">
+                        <i class="fas fa-trash"></i> Очистить логи
+                    </button>
+                    <button class="btn btn-success" onclick="exportLogs()">
+                        <i class="fas fa-download"></i> Экспорт
+                    </button>
+                    <select id="logFilter" class="form-control" style="width: 150px;" onchange="filterLogs()">
+                        <option value="all">Все</option>
+                        <option value="success">Успешно</option>
+                        <option value="error">Ошибки</option>
+                        <option value="warning">Предупреждения</option>
+                    </select>
+                </div>
+                <div id="logsList" style="max-height: 500px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Webhooks -->
+        <div id="webhooks" class="tab-content">
+            <div class="card">
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showAddWebhookModal()">
+                        <i class="fas fa-plus"></i> Добавить webhook
+                    </button>
+                </div>
+                <div id="webhooksList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ДАННЫЕ ==========
+        let erpConnections = [];
+        let syncLogs = [];
+        let syncQueue = [];
+        let webhooks = [];
+        let currentUser = null;
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeERPSettings();
+        });
+
+        function initializeERPSettings() {
+            // Проверка авторизации
+            currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('adminEmail').textContent = currentUser.email;
+            
+            // Загружаем данные
+            loadData();
+            
+            // Настройка вкладок
+            setupTabs();
+            
+            // Обновляем интерфейс
+            refreshConnections();
+            updateSyncStats();
+            renderLogs();
+            renderWebhooks();
+            
+            // Обработчик выхода
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            });
+        }
+
+        function loadData() {
+            // Загружаем подключения
+            const savedConnections = localStorage.getItem('erp_connections');
+            if (savedConnections) {
+                erpConnections = JSON.parse(savedConnections);
+            } else {
+                // Добавляем демо-подключение
+                erpConnections = [{
+                    id: 'conn_1',
+                    name: '1С:Предприятие (Демо)',
+                    type: '1c',
+                    api_url: 'https://demo.1c.company.ru/odata',
+                    api_key: 'demo_api_key_12345',
+                    username: 'api_user',
+                    password: 'demo_password',
+                    is_active: true,
+                    last_sync: new Date().toISOString(),
+                    created_at: new Date().toISOString()
+                }];
+                saveConnections();
+            }
+            
+            // Загружаем логи
+            const savedLogs = localStorage.getItem('erp_logs');
+            if (savedLogs) {
+                syncLogs = JSON.parse(savedLogs);
+            } else {
+                syncLogs = [];
+            }
+            
+            // Загружаем очередь
+            const savedQueue = localStorage.getItem('erp_queue');
+            if (savedQueue) {
+                syncQueue = JSON.parse(savedQueue);
+            } else {
+                syncQueue = [];
+            }
+            
+            // Загружаем webhooks
+            const savedWebhooks = localStorage.getItem('erp_webhooks');
+            if (savedWebhooks) {
+                webhooks = JSON.parse(savedWebhooks);
+            } else {
+                webhooks = [];
+            }
+        }
+
+        function saveConnections() {
+            localStorage.setItem('erp_connections', JSON.stringify(erpConnections));
+        }
+
+        function saveLogs() {
+            localStorage.setItem('erp_logs', JSON.stringify(syncLogs));
+        }
+
+        function saveQueue() {
+            localStorage.setItem('erp_queue', JSON.stringify(syncQueue));
+        }
+
+        function saveWebhooks() {
+            localStorage.setItem('erp_webhooks', JSON.stringify(webhooks));
+        }
+
+        function addLog(connectionId, level, message) {
+            const log = {
+                id: Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                connection_id: connectionId,
+                level: level,
+                message: message,
+                timestamp: new Date().toISOString()
+            };
+            syncLogs.unshift(log);
+            
+            // Ограничиваем количество логов
+            if (syncLogs.length > 500) {
+                syncLogs = syncLogs.slice(0, 500);
+            }
+            
+            saveLogs();
+            renderLogs();
+        }
+
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+        // ========== УПРАВЛЕНИЕ ПОДКЛЮЧЕНИЯМИ ==========
+        function refreshConnections() {
+            const container = document.getElementById('connectionsList');
+            
+            if (erpConnections.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-plug" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <p>Нет настроенных подключений</p>
+                        <button class="btn btn-primary" onclick="showAddConnectionModal()">
+                            <i class="fas fa-plus"></i> Добавить подключение
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = erpConnections.map(conn => `
+                <div class="card connection-card">
+                    <div class="connection-header">
+                        <div>
+                            <h3>
+                                <i class="fas ${getConnectionIcon(conn.type)}"></i>
+                                ${escapeHtml(conn.name)}
+                                <span class="status-badge ${conn.is_active ? 'status-active' : 'status-inactive'}">
+                                    ${conn.is_active ? 'Активно' : 'Неактивно'}
+                                </span>
+                            </h3>
+                            <p><strong>Тип:</strong> ${getConnectionTypeName(conn.type)}</p>
+                            <p><strong>API URL:</strong> <code>${escapeHtml(conn.api_url)}</code></p>
+                            <p><strong>Последняя синхронизация:</strong> ${conn.last_sync ? new Date(conn.last_sync).toLocaleString() : 'Никогда'}</p>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-sm btn-info" onclick="testConnection('${conn.id}')">
+                                <i class="fas fa-vial"></i> Тест
+                            </button>
+                            <button class="btn btn-sm btn-success" onclick="startSync('${conn.id}')">
+                                <i class="fas fa-sync"></i> Синхр.
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editConnection('${conn.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteConnection('${conn.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getConnectionIcon(type) {
+            const icons = {
+                '1c': 'fa-building',
+                'sap': 'fa-database',
+                'odoo': 'fa-cube',
+                'custom': 'fa-plug'
+            };
+            return icons[type] || 'fa-cloud';
+        }
+
+        function getConnectionTypeName(type) {
+            const names = {
+                '1c': '1С:Предприятие',
+                'sap': 'SAP ERP',
+                'odoo': 'Odoo',
+                'custom': 'Custom API'
+            };
+            return names[type] || type;
+        }
+
+        function showAddConnectionModal() {
+            const modalHtml = `
+                <div id="connectionModal" class="modal" style="display: block;">
+                    <div class="modal-content">
+                        <h2><i class="fas fa-plus"></i> Новое подключение</h2>
+                        <form id="connectionForm">
+                            <div class="form-group">
+                                <label>Название подключения:</label>
+                                <input type="text" id="connName" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Тип ERP:</label>
+                                <select id="connType" class="form-control">
+                                    <option value="1c">1С:Предприятие</option>
+                                    <option value="sap">SAP ERP</option>
+                                    <option value="odoo">Odoo</option>
+                                    <option value="custom">Custom API</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>API URL:</label>
+                                <input type="url" id="connApiUrl" class="form-control" placeholder="https://api.erp.company.com/v1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>API Key:</label>
+                                <input type="text" id="connApiKey" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Имя пользователя:</label>
+                                <input type="text" id="connUsername" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Пароль:</label>
+                                <input type="password" id="connPassword" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="connActive" checked> Активно
+                                </label>
+                            </div>
+                            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                                <button type="button" class="btn btn-danger" onclick="closeModal('connectionModal')">Отмена</button>
+                                <button type="submit" class="btn btn-primary">Создать</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            document.getElementById('connectionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newConnection = {
+                    id: 'conn_' + Date.now(),
+                    name: document.getElementById('connName').value,
+                    type: document.getElementById('connType').value,
+                    api_url: document.getElementById('connApiUrl').value,
+                    api_key: document.getElementById('connApiKey').value,
+                    username: document.getElementById('connUsername').value,
+                    password: document.getElementById('connPassword').value,
+                    is_active: document.getElementById('connActive').checked,
+                    last_sync: null,
+                    created_at: new Date().toISOString()
+                };
+                
+                erpConnections.push(newConnection);
+                saveConnections();
+                refreshConnections();
+                closeModal('connectionModal');
+                showToast('✅ Подключение создано', 'success');
+                addLog(newConnection.id, 'success', 'Подключение создано');
+            });
+        }
+
+        function editConnection(connectionId) {
+            const conn = erpConnections.find(c => c.id === connectionId);
+            if (!conn) return;
+            
+            const modalHtml = `
+                <div id="connectionModal" class="modal" style="display: block;">
+                    <div class="modal-content">
+                        <h2><i class="fas fa-edit"></i> Редактирование</h2>
+                        <form id="connectionForm">
+                            <input type="hidden" id="connId" value="${conn.id}">
+                            <div class="form-group">
+                                <label>Название подключения:</label>
+                                <input type="text" id="connName" class="form-control" value="${escapeHtml(conn.name)}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Тип ERP:</label>
+                                <select id="connType" class="form-control">
+                                    <option value="1c" ${conn.type === '1c' ? 'selected' : ''}>1С:Предприятие</option>
+                                    <option value="sap" ${conn.type === 'sap' ? 'selected' : ''}>SAP ERP</option>
+                                    <option value="odoo" ${conn.type === 'odoo' ? 'selected' : ''}>Odoo</option>
+                                    <option value="custom" ${conn.type === 'custom' ? 'selected' : ''}>Custom API</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>API URL:</label>
+                                <input type="url" id="connApiUrl" class="form-control" value="${escapeHtml(conn.api_url)}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>API Key:</label>
+                                <input type="text" id="connApiKey" class="form-control" value="${escapeHtml(conn.api_key || '')}">
+                            </div>
+                            <div class="form-group">
+                                <label>Имя пользователя:</label>
+                                <input type="text" id="connUsername" class="form-control" value="${escapeHtml(conn.username || '')}">
+                            </div>
+                            <div class="form-group">
+                                <label>Пароль:</label>
+                                <input type="password" id="connPassword" class="form-control" placeholder="Оставьте пустым, чтобы не менять">
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="connActive" ${conn.is_active ? 'checked' : ''}> Активно
+                                </label>
+                            </div>
+                            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                                <button type="button" class="btn btn-danger" onclick="closeModal('connectionModal')">Отмена</button>
+                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            document.getElementById('connectionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const updates = {
+                    name: document.getElementById('connName').value,
+                    type: document.getElementById('connType').value,
+                    api_url: document.getElementById('connApiUrl').value,
+                    api_key: document.getElementById('connApiKey').value,
+                    username: document.getElementById('connUsername').value,
+                    is_active: document.getElementById('connActive').checked
+                };
+                
+                const newPassword = document.getElementById('connPassword').value;
+                if (newPassword) {
+                    updates.password = newPassword;
+                }
+                
+                const index = erpConnections.findIndex(c => c.id === connectionId);
+                if (index !== -1) {
+                    erpConnections[index] = { ...erpConnections[index], ...updates };
+                    saveConnections();
+                }
+                
+                closeModal('connectionModal');
+                refreshConnections();
+                showToast('✅ Подключение обновлено', 'success');
+                addLog(connectionId, 'success', 'Подключение обновлено');
+            });
+        }
+
+        function deleteConnection(connectionId) {
+            if (!confirm('Удалить подключение? Все связанные данные будут потеряны.')) return;
+            
+            erpConnections = erpConnections.filter(c => c.id !== connectionId);
+            saveConnections();
+            refreshConnections();
+            showToast('✅ Подключение удалено', 'success');
+        }
+
+        async function testConnection(connectionId) {
+            const conn = erpConnections.find(c => c.id === connectionId);
+            if (!conn) return;
+            
+            showToast('🔍 Тестирование подключения...', 'info');
+            addLog(connectionId, 'info', 'Тестирование подключения...');
+            
+            // Имитация задержки
+            await delay(1500);
+            
+            // Имитация успешного теста
+            const success = Math.random() > 0.2; // 80% успеха для демо
+            
+            if (success) {
+                showToast('✅ Подключение работает!', 'success');
+                addLog(connectionId, 'success', 'Тест подключения успешен');
+            } else {
+                showToast('❌ Ошибка подключения', 'error');
+                addLog(connectionId, 'error', 'Ошибка тестирования: таймаут соединения');
+            }
+        }
+
+        // ========== СИНХРОНИЗАЦИЯ ==========
+        async function startSync(connectionId) {
+            const conn = erpConnections.find(c => c.id === connectionId);
+            if (!conn) return;
+            
+            if (!conn.is_active) {
+                showToast('❌ Подключение неактивно', 'error');
+                return;
+            }
+            
+            showToast('🚀 Синхронизация запущена...', 'info');
+            addLog(connectionId, 'info', 'Начало полной синхронизации');
+            
+            // Добавляем в очередь
+            const queueItem = {
+                id: 'queue_' + Date.now(),
+                connection_id: connectionId,
+                type: 'full_sync',
+                status: 'pending',
+                created_at: new Date().toISOString()
+            };
+            syncQueue.push(queueItem);
+            saveQueue();
+            updateSyncStats();
+            
+            // Имитация процесса синхронизации
+            await delay(2000);
+            
+            // Обновляем статус
+            queueItem.status = 'completed';
+            queueItem.completed_at = new Date().toISOString();
+            saveQueue();
+            
+            // Обновляем время последней синхронизации
+            const index = erpConnections.findIndex(c => c.id === connectionId);
+            if (index !== -1) {
+                erpConnections[index].last_sync = new Date().toISOString();
+                saveConnections();
+            }
+            
+            // Имитация результатов синхронизации
+            const added = Math.floor(Math.random() * 10);
+            const updated = Math.floor(Math.random() * 20);
+            
+            showToast(`✅ Синхронизация завершена! Добавлено: ${added}, Обновлено: ${updated}`, 'success');
+            addLog(connectionId, 'success', `Синхронизация завершена: +${added} товаров, 🔄${updated} обновлений`);
+            
+            refreshConnections();
+            updateSyncStats();
+            renderQueue();
+        }
+
+        function updateSyncStats() {
+            const container = document.getElementById('syncStats');
+            if (!container) return;
+            
+            const totalConnections = erpConnections.length;
+            const activeConnections = erpConnections.filter(c => c.is_active).length;
+            const pendingQueue = syncQueue.filter(q => q.status === 'pending').length;
+            const completedQueue = syncQueue.filter(q => q.status === 'completed').length;
+            
+            container.innerHTML = `
+                <div class="stat-card" style="background: linear-gradient(135deg, #3498db, #2c3e50);">
+                    <div class="stat-number">${totalConnections}</div>
+                    <div>Всего подключений</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #27ae60, #219a52);">
+                    <div class="stat-number">${activeConnections}</div>
+                    <div>Активных</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                    <div class="stat-number">${pendingQueue}</div>
+                    <div>В очереди</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
+                    <div class="stat-number">${completedQueue}</div>
+                    <div>Завершено</div>
+                </div>
+            `;
+            
+            renderQueue();
+        }
+
+        function renderQueue() {
+            const container = document.getElementById('queueList');
+            if (!container) return;
+            
+            if (syncQueue.length === 0) {
+                container.innerHTML = '<div class="empty-state">Очередь пуста</div>';
+                return;
+            }
+            
+            container.innerHTML = syncQueue.slice(0, 20).map(item => {
+                const connection = erpConnections.find(c => c.id === item.connection_id);
+                const statusClass = item.status === 'completed' ? 'status-success' : 
+                                   item.status === 'error' ? 'status-error' : 'status-warning';
+                const statusText = item.status === 'completed' ? '✅ Завершено' :
+                                  item.status === 'pending' ? '⏳ Ожидает' : '❌ Ошибка';
+                
+                return `
+                    <div class="log-entry ${item.status === 'completed' ? 'success' : 'warning'}">
+                        <div><strong>${item.type}</strong> - ${connection?.name || item.connection_id}</div>
+                        <div>Создано: ${new Date(item.created_at).toLocaleString()}</div>
+                        <div>Статус: <span class="${statusClass}">${statusText}</span></div>
+                        ${item.completed_at ? `<div>Завершено: ${new Date(item.completed_at).toLocaleString()}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========== ЛОГИ ==========
+        function renderLogs() {
+            const container = document.getElementById('logsList');
+            const filter = document.getElementById('logFilter')?.value || 'all';
+            
+            if (!container) return;
+            
+            let filteredLogs = syncLogs;
+            if (filter !== 'all') {
+                filteredLogs = syncLogs.filter(l => l.level === filter);
+            }
+            
+            if (filteredLogs.length === 0) {
+                container.innerHTML = '<div class="empty-state">Логов пока нет</div>';
+                return;
+            }
+            
+            container.innerHTML = filteredLogs.map(log => {
+                const connection = erpConnections.find(c => c.id === log.connection_id);
+                return `
+                    <div class="log-entry ${log.level}">
+                        <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+                            <span style="color: #666;">${new Date(log.timestamp).toLocaleString()}</span>
+                            <span><strong>${connection?.name || 'Система'}</strong></span>
+                        </div>
+                        <div>${escapeHtml(log.message)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterLogs() {
+            renderLogs();
+        }
+
+        function clearLogs() {
+            if (!confirm('Очистить все логи?')) return;
+            syncLogs = [];
+            saveLogs();
+            renderLogs();
+            showToast('✅ Логи очищены', 'success');
+        }
+
+        function exportLogs() {
+            const dataStr = JSON.stringify(syncLogs, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `erp-logs-${new Date().toISOString()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📥 Логи экспортированы', 'success');
+        }
+
+        // ========== WEBHOOKS ==========
+        function renderWebhooks() {
+            const container = document.getElementById('webhooksList');
+            if (!container) return;
+            
+            if (webhooks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-webhook" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <p>Нет настроенных webhook</p>
+                        <button class="btn btn-primary" onclick="showAddWebhookModal()">
+                            <i class="fas fa-plus"></i> Добавить webhook
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr><th>Событие</th><th>URL</th><th>Активен</th><th>Действия</th></tr>
+                    </thead>
+                    <tbody>
+                        ${webhooks.map(webhook => `
+                            <tr>
+                                <td>${webhook.event}</td>
+                                <td><code style="font-size: 0.8rem;">${escapeHtml(webhook.url)}</code></td>
+                                <td>${webhook.is_active ? '✅ Да' : '❌ Нет'}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteWebhook('${webhook.id}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showAddWebhookModal() {
+            const modalHtml = `
+                <div id="webhookModal" class="modal" style="display: block;">
+                    <div class="modal-content">
+                        <h2><i class="fas fa-webhook"></i> Новый webhook</h2>
+                        <form id="webhookForm">
+                            <div class="form-group">
+                                <label>Событие:</label>
+                                <select id="webhookEvent" class="form-control">
+                                    <option value="sync.completed">Синхронизация завершена</option>
+                                    <option value="sync.failed">Ошибка синхронизации</option>
+                                    <option value="order.exported">Заказ экспортирован</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>URL:</label>
+                                <input type="url" id="webhookUrl" class="form-control" placeholder="https://your-server.com/webhook" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Секрет (опционально):</label>
+                                <input type="text" id="webhookSecret" class="form-control">
+                            </div>
+                            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                                <button type="button" class="btn btn-danger" onclick="closeModal('webhookModal')">Отмена</button>
+                                <button type="submit" class="btn btn-primary">Создать</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            document.getElementById('webhookForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newWebhook = {
+                    id: 'webhook_' + Date.now(),
+                    event: document.getElementById('webhookEvent').value,
+                    url: document.getElementById('webhookUrl').value,
+                    secret: document.getElementById('webhookSecret').value,
+                    is_active: true,
+                    created_at: new Date().toISOString()
+                };
+                
+                webhooks.push(newWebhook);
+                saveWebhooks();
+                renderWebhooks();
+                closeModal('webhookModal');
+                showToast('✅ Webhook создан', 'success');
+                addLog(null, 'info', `Webhook создан: ${newWebhook.event} -> ${newWebhook.url}`);
+            });
+        }
+
+        function deleteWebhook(webhookId) {
+            if (!confirm('Удалить webhook?')) return;
+            webhooks = webhooks.filter(w => w.id !== webhookId);
+            saveWebhooks();
+            renderWebhooks();
+            showToast('✅ Webhook удален', 'success');
+        }
+
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.remove();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Глобальные функции
+        window.showAddConnectionModal = showAddConnectionModal;
+        window.editConnection = editConnection;
+        window.deleteConnection = deleteConnection;
+        window.testConnection = testConnection;
+        window.startSync = startSync;
+        window.refreshConnections = refreshConnections;
+        window.clearLogs = clearLogs;
+        window.exportLogs = exportLogs;
+        window.filterLogs = filterLogs;
+        window.showAddWebhookModal = showAddWebhookModal;
+        window.deleteWebhook = deleteWebhook;
+        window.closeModal = closeModal;
+    </script>
+</body>
+</html>

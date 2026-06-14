@@ -1,0 +1,64 @@
+<!-- Добавьте в навигацию -->
+<div class="nav-links">
+    <span class="user-info" id="adminEmail"></span>
+    <a href="admin-enhanced.html" class="btn btn-info">Расширенная админка</a>
+    <a href="erp-settings.html" class="btn btn-info">ERP Интеграция</a>
+    <button id="logoutBtn" class="btn btn-danger">Выйти</button>
+</div>
+
+<!-- Добавьте новые вкладки в tabs -->
+<div class="tabs">
+    <button class="tab active" data-tab="dashboard">Дашборд</button>
+    <button class="tab" data-tab="warehouses">Склады</button>
+    <button class="tab" data-tab="crm">CRM</button>
+    <button class="tab" data-tab="procurement">Закупки</button>
+    <button class="tab" data-tab="documents">Документы</button>
+    <button class="tab" data-tab="notifications">Уведомления</button>
+    <button class="tab" data-tab="security">Безопасность</button>
+    <button class="tab" data-tab="products">Товары</button>
+    <button class="tab" data-tab="customers">Клиенты</button>
+    <button class="tab" data-tab="suppliers">Поставщики</button>
+    <button class="tab" data-tab="orders">Заказы</button>
+    <button class="tab" data-tab="returns">Возвраты</button>
+    <button class="tab" data-tab="stats">Статистика</button>
+</div>
+
+<!-- Вкладка Дашборд -->
+<div id="dashboard" class="tab-content active">
+    <div class="stats-grid">
+        <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2)">
+            <h4>Выручка сегодня</h4>
+            <div class="stat-number" id="revenueToday">0 ₽</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c)">
+            <h4>Новых заказов</h4>
+            <div class="stat-number" id="ordersToday">0</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe)">
+            <h4>Активные клиенты</h4>
+            <div class="stat-number" id="activeCustomers">0</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #43e97b, #38f9d7)">
+            <h4>Товаров на складе</h4>
+            <div class="stat-number" id="totalStock">0</div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>Быстрые действия</h3>
+        <div class="quick-actions">
+            <button class="btn btn-primary" onclick="createQuickOrder()">
+                <i class="fas fa-plus"></i> Быстрый заказ
+            </button>
+            <button class="btn btn-success" onclick="checkLowStock()">
+                <i class="fas fa-exclamation-triangle"></i> Проверить остатки
+            </button>
+            <button class="btn btn-info" onclick="syncAllERP()">
+                <i class="fas fa-sync"></i> Синхронизировать все
+            </button>
+            <button class="btn btn-warning" onclick="backupNow()">
+                <i class="fas fa-database"></i> Создать бэкап
+            </button>
+        </div>
+    </div>
+</div>

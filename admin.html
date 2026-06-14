@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель администратора - TimurStore ERP</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Горизонтальная прокрутка для вкладок */
+        .tabs-container {
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            margin-bottom: 1rem;
+            background: white;
+            border-radius: 8px;
+            padding: 0.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tabs {
+            display: inline-flex;
+            flex-wrap: nowrap;
+            border-bottom: none;
+            min-width: 100%;
+        }
+        
+        .tab {
+            display: inline-block;
+            white-space: nowrap;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.3s ease;
+            border-radius: 30px;
+            margin: 0 2px;
+        }
+        
+        .tab:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .tabs-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .tabs-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .tabs-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        
+        .tabs-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Стили для галереи изображений */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        .image-item {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .image-item:hover {
+            border-color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .image-item.selected {
+            border-color: #28a745;
+            background-color: #f0fff0;
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .image-title {
+            margin-top: 5px;
+            font-size: 11px;
+            color: #666;
+            word-break: break-word;
+        }
+
+        .image-preview {
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            margin-top: 10px;
+        }
+
+        .product-thumbnail {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        
+        /* Стили для дашборда */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .stat-card {
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        /* Стили для статусов */
+        .status-pending { color: #f39c12; font-weight: bold; }
+        .status-processing { color: #3498db; font-weight: bold; }
+        .status-completed { color: #27ae60; font-weight: bold; }
+        .status-cancelled { color: #e74c3c; font-weight: bold; }
+        
+        /* Стили для логов */
+        .log-entry {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+            font-family: monospace;
+        }
+        
+        .empty-table-message {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+            font-style: italic;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Стили для QR-кодов */
+        .qr-code-mini {
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 1px solid #ddd;
+            padding: 2px;
+            background: white;
+        }
+        
+        .qr-code-mini:hover {
+            transform: scale(3);
+            z-index: 100;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        /* Стили для штрих-кодов */
+        .barcode-font {
+            font-family: 'Libre Barcode 39', monospace;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+        
+        /* Стили для карточек */
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: #333;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 0.5rem;
+        }
+        
+        /* Стили для таблиц */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        .table th {
+            background: #f5f5f5;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        /* Стили для форм */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        
+        /* Стили для кнопок */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 12px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-crown"></i>
+                <span>TimurStore ERP</span>
+            </div>
+            <div class="nav-links">
+                <span class="user-info" id="adminEmail"></span>
+                <a href="erp-settings.html" class="btn btn-info">
+                    <i class="fas fa-plug"></i> ERP Интеграция
+                </a>
+                <button id="logoutBtn" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab active" data-tab="dashboard"><i class="fas fa-chart-line"></i> Дашборд</button>
+            <button class="tab" data-tab="warehouses"><i class="fas fa-warehouse"></i> Склады</button>
+            <button class="tab" data-tab="finance"><i class="fas fa-coins"></i> Финансы</button>
+            <button class="tab" data-tab="crm"><i class="fas fa-users"></i> CRM</button>
+            <button class="tab" data-tab="procurement"><i class="fas fa-truck"></i> Закупки</button>
+            <button class="tab" data-tab="documents"><i class="fas fa-file-alt"></i> Документы</button>
+            <button class="tab" data-tab="notifications"><i class="fas fa-bell"></i> Уведомления</button>
+            <button class="tab" data-tab="security"><i class="fas fa-shield-alt"></i> Безопасность</button>
+            <button class="tab" data-tab="products"><i class="fas fa-box"></i> Товары</button>
+            <button class="tab" data-tab="customers"><i class="fas fa-user-tie"></i> Клиенты</button>
+            <button class="tab" data-tab="suppliers"><i class="fas fa-building"></i> Поставщики</button>
+            <button class="tab" data-tab="orders"><i class="fas fa-shopping-cart"></i> Заказы</button>
+            <button class="tab" data-tab="returns"><i class="fas fa-undo-alt"></i> Возвраты</button>
+            <button class="tab" data-tab="stats"><i class="fas fa-chart-pie"></i> Статистика</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- ДАШБОРД -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2)">
+                    <h4>Выручка сегодня</h4>
+                    <div class="stat-number" id="revenueToday">0 ₽</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c)">
+                    <h4>Новых заказов</h4>
+                    <div class="stat-number" id="ordersToday">0</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe)">
+                    <h4>Активные клиенты</h4>
+                    <div class="stat-number" id="activeCustomers">0</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #43e97b, #38f9d7)">
+                    <h4>Товаров на складе</h4>
+                    <div class="stat-number" id="totalStock">0</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-bolt"></i> Быстрые действия</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="createQuickOrder()">
+                        <i class="fas fa-plus"></i> Быстрый заказ
+                    </button>
+                    <button class="btn btn-success" onclick="checkLowStock()">
+                        <i class="fas fa-exclamation-triangle"></i> Проверить остатки
+                    </button>
+                    <button class="btn btn-info" onclick="syncAllERP()">
+                        <i class="fas fa-sync"></i> Синхронизировать все
+                    </button>
+                    <button class="btn btn-warning" onclick="backupNow()">
+                        <i class="fas fa-database"></i> Создать бэкап
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-history"></i> Последние действия</h3>
+                <div id="recentActivities" style="max-height: 300px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- СКЛАДЫ -->
+        <div id="warehouses" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-warehouse"></i> Управление складами</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showAddWarehouseModal()">
+                        <i class="fas fa-plus"></i> Добавить склад
+                    </button>
+                    <button class="btn btn-info" onclick="showTransferModal()">
+                        <i class="fas fa-exchange-alt"></i> Переместить товар
+                    </button>
+                </div>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Код</th>
+                            <th>Адрес</th>
+                            <th>Заведующий</th>
+                            <th>Товаров</th>
+                            <th>Заполненность</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="warehousesTable"></tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-truck-loading"></i> Последние перемещения</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Товар</th>
+                            <th>Откуда</th>
+                            <th>Куда</th>
+                            <th>Количество</th>
+                            <th>Причина</th>
+                        </tr>
+                    </thead>
+                    <tbody id="movementsTable"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-barcode"></i> Управление этикетками и штрих-кодами</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showPrintLabelsModal()">
+                        <i class="fas fa-print"></i> Печать этикеток
+                    </button>
+                    <button class="btn btn-info" onclick="showGenerateBarcodeModal()">
+                        <i class="fas fa-barcode"></i> Генерация штрих-кодов
+                    </button>
+                    <button class="btn btn-success" onclick="startInventoryScan()">
+                        <i class="fas fa-qrcode"></i> Инвентаризация по QR
+                    </button>
+                    <button class="btn btn-warning" onclick="loadBarcodeTable()">
+                        <i class="fas fa-sync"></i> Обновить таблицу
+                    </button>
+                </div>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Артикул (SKU)</th>
+                            <th>Штрих-код (EAN-13)</th>
+                            <th>QR-код</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="barcodeTable">
+                        <tr>
+                            <td colspan="5" class="empty-table-message">
+                                Нажмите "Обновить таблицу" для загрузки данных
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ФИНАНСЫ -->
+        <div id="finance" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card" style="background: linear-gradient(135deg, #27ae60, #2ecc71)">
+                    <h4>Текущий баланс</h4>
+                    <div class="stat-number" id="currentBalance">0 ₽</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #3498db, #2980b9)">
+                    <h4>Выручка за месяц</h4>
+                    <div class="stat-number" id="monthRevenue">0 ₽</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b)">
+                    <h4>Расходы за месяц</h4>
+                    <div class="stat-number" id="monthExpenses">0 ₽</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22)">
+                    <h4>Чистая прибыль</h4>
+                    <div class="stat-number" id="monthProfit">0 ₽</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> Отчет о прибылях и убытках</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showProfitLossReport()">
+                        <i class="fas fa-file-invoice"></i> Детальный отчет
+                    </button>
+                    <button class="btn btn-success" onclick="exportProfitLoss()">
+                        <i class="fas fa-download"></i> Экспорт в Excel
+                    </button>
+                    <select id="plPeriod" class="form-control" style="width: 200px;" onchange="loadProfitLoss()">
+                        <option value="month">Текущий месяц</option>
+                        <option value="quarter">Текущий квартал</option>
+                        <option value="year">Текущий год</option>
+                        <option value="custom">Произвольный период</option>
+                    </select>
+                </div>
+                
+                <div id="profitLossChart" style="height: 300px; margin: 20px 0;">
+                    <canvas id="plChart"></canvas>
+                </div>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Показатель</th>
+                            <th>Сумма</th>
+                            <th>% от выручки</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profitLossTable"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-calendar-alt"></i> Платежный календарь (7 дней)</h3>
+                <div id="paymentCalendar" style="overflow-x: auto;">
+                    <table class="table" style="min-width: 800px;">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>День</th>
+                                <th>Поступления</th>
+                                <th>Платежи</th>
+                                <th>Баланс на конец дня</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendarTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-exclamation-triangle"></i> Налоговый календарь</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Налог</th>
+                            <th>Дата уплаты</th>
+                            <th>Сумма</th>
+                            <th>Осталось дней</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taxCalendarTable"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-university"></i> Банковские счета</h3>
+                <button class="btn btn-primary" onclick="showAddAccountModal()">
+                    <i class="fas fa-plus"></i> Добавить счет
+                </button>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Банк</th>
+                            <th>Счет</th>
+                            <th>Баланс</th>
+                            <th>Валюта</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bankAccountsTable"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list"></i> Последние операции</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showAddTransactionModal()">
+                        <i class="fas fa-plus"></i> Добавить операцию
+                    </button>
+                    <button class="btn btn-info" onclick="showImportStatementModal()">
+                        <i class="fas fa-file-import"></i> Импорт выписки
+                    </button>
+                </div>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Счет</th>
+                            <th>Категория</th>
+                            <th>Описание</th>
+                            <th>Сумма</th>
+                            <th>Тип</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CRM -->
+        <div id="crm" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-tags"></i> Сегменты клиентов</h3>
+                <button class="btn btn-primary" onclick="showAddSegmentModal()">
+                    <i class="fas fa-plus"></i> Новый сегмент
+                </button>
+                
+                <div class="stats-grid" id="segmentsStats"></div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-phone-alt"></i> История взаимодействий</h3>
+                <div id="interactionsList" style="max-height: 400px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- ЗАКУПКИ -->
+        <div id="procurement" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-exclamation-triangle"></i> Потребность в закупках</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Текущий остаток</th>
+                            <th>Зарезервировано</th>
+                            <th>Доступно</th>
+                            <th>Продажи/день</th>
+                            <th>Дней до исчерпания</th>
+                            <th>Рекомендуемый заказ</th>
+                            <th>Приоритет</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="procurementNeedsTable"></tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-file-invoice"></i> Заказы поставщикам</h3>
+                <button class="btn btn-primary" onclick="showNewSupplierOrderModal()">
+                    <i class="fas fa-plus"></i> Новый заказ
+                </button>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>№ заказа</th>
+                            <th>Поставщик</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Дата создания</th>
+                            <th>Ожидаемая дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplierOrdersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ДОКУМЕНТЫ -->
+        <div id="documents" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-file"></i> Генерация документов</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-outline" onclick="selectOrderForDocument('invoice')">
+                        <i class="fas fa-file-invoice"></i> Счет
+                    </button>
+                    <button class="btn btn-outline" onclick="selectOrderForDocument('waybill')">
+                        <i class="fas fa-truck"></i> Накладная
+                    </button>
+                    <button class="btn btn-outline" onclick="generateContract()">
+                        <i class="fas fa-file-signature"></i> Договор
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-history"></i> Последние документы</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>№ документа</th>
+                            <th>Тип</th>
+                            <th>Клиент/Заказ</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documentsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- УВЕДОМЛЕНИЯ -->
+        <div id="notifications" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-bell"></i> Уведомления</h3>
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: #3498db">
+                        <h4>Всего</h4>
+                        <div class="stat-number" id="totalNotifications">0</div>
+                    </div>
+                    <div class="stat-card" style="background: #e74c3c">
+                        <h4>Непрочитанные</h4>
+                        <div class="stat-number" id="unreadNotifications">0</div>
+                    </div>
+                </div>
+                
+                <div id="notificationsList" style="max-height: 500px; overflow-y: auto;"></div>
+                
+                <button class="btn btn-primary" onclick="markAllAsRead()">
+                    <i class="fas fa-check-double"></i> Отметить все как прочитанные
+                </button>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-template"></i> Шаблоны уведомлений</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Код</th>
+                            <th>Название</th>
+                            <th>Тема</th>
+                            <th>Каналы</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notificationTemplatesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- БЕЗОПАСНОСТЬ -->
+        <div id="security" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-user-tag"></i> Роли и права доступа</h3>
+                <button class="btn btn-primary" onclick="showAddRoleModal()">
+                    <i class="fas fa-plus"></i> Новая роль
+                </button>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Роль</th>
+                            <th>Код</th>
+                            <th>Пользователей</th>
+                            <th>Описание</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rolesTable"></tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-clipboard-list"></i> Лог действий</h3>
+                <div class="form-group">
+                    <input type="text" id="auditSearch" placeholder="Поиск по логам..." class="form-control">
+                </div>
+                <div id="auditLogs" style="max-height: 400px; overflow-y: auto;"></div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-database"></i> Бэкапы</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-warning" onclick="backupNow()">
+                        <i class="fas fa-database"></i> Создать бэкап
+                    </button>
+                    <button class="btn btn-danger" onclick="showRestoreModal()">
+                        <i class="fas fa-undo"></i> Восстановить
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТОВАРЫ -->
+        <div id="products" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-plus-circle"></i> Добавить новый товар</h3>
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    <div class="form-group">
+                        <label for="productName">Название товара:</label>
+                        <input type="text" id="productName" name="name" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Описание:</label>
+                        <textarea id="productDescription" name="description" rows="3" required class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Цена (руб.):</label>
+                        <input type="number" id="productPrice" name="price" step="0.01" min="0" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Категория:</label>
+                        <input type="text" id="productCategory" name="category" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Количество на складе:</label>
+                        <input type="number" id="productStock" name="stock" min="0" required class="form-control">
+                    </div>
+                    
+                    <!-- Выбор изображения через галерею -->
+                    <div class="form-group">
+                        <label>Изображение товара:</label>
+                        <div class="image-gallery" id="imageGallery"></div>
+                        <input type="hidden" id="selectedImage" name="image">
+                        <div id="imagePreview" class="image-preview" style="display: none;">
+                            <img id="previewImage" src="" alt="Предпросмотр" style="max-width: 200px; max-height: 150px; border-radius: 4px;">
+                            <div id="previewFileName" style="margin-top: 5px; font-size: 12px; color: #666;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="supplier">Поставщик:</label>
+                        <select id="supplier" name="supplier_id" class="form-control" required>
+                            <option value="">Выберите поставщика</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Сохранить товар</button>
+                    <button type="button" class="btn btn-warning" onclick="clearProductForm()">Очистить</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list"></i> Список товаров</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Изображение</th>
+                            <th>Название</th>
+                            <th>Описание</th>
+                            <th>Цена</th>
+                            <th>Категория</th>
+                            <th>На складе</th>
+                            <th>Поставщик</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- КЛИЕНТЫ -->
+        <div id="customers" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-user-plus"></i> Добавить клиента</h3>
+                <form id="customerForm">
+                    <input type="hidden" id="customerId">
+                    <div class="form-group">
+                        <label for="customerFullName">ФИО:</label>
+                        <input type="text" id="customerFullName" name="full_name" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerEmail">Email:</label>
+                        <input type="email" id="customerEmail" name="email" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhone">Телефон:</label>
+                        <input type="tel" id="customerPhone" name="phone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerAddress">Адрес:</label>
+                        <textarea id="customerAddress" name="address" rows="3" class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Сохранить клиента</button>
+                    <button type="button" class="btn btn-warning" onclick="clearCustomerForm()">Очистить</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-users"></i> Список клиентов</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ФИО</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th>Адрес</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ПОСТАВЩИКИ -->
+        <div id="suppliers" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-building"></i> Добавить поставщика</h3>
+                <form id="supplierForm">
+                    <input type="hidden" id="supplierId">
+                    <div class="form-group">
+                        <label for="supplierName">Название компании:</label>
+                        <input type="text" id="supplierName" name="name" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierContact">Контактное лицо:</label>
+                        <input type="text" id="supplierContact" name="contact_person" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierEmail">Email:</label>
+                        <input type="email" id="supplierEmail" name="email" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierPhone">Телефон:</label>
+                        <input type="tel" id="supplierPhone" name="phone" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierAddress">Адрес:</label>
+                        <textarea id="supplierAddress" name="address" rows="3" required class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Сохранить поставщика</button>
+                    <button type="button" class="btn btn-warning" onclick="clearSupplierForm()">Очистить</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list"></i> Список поставщиков</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Контактное лицо</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th>Адрес</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ЗАКАЗЫ -->
+        <div id="orders" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-shopping-cart"></i> Список заказов</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID заказа</th>
+                            <th>Клиент</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ВОЗВРАТЫ -->
+        <div id="returns" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-undo-alt"></i> Создать возврат</h3>
+                <form id="returnForm">
+                    <div class="form-group">
+                        <label for="returnOrder">Заказ:</label>
+                        <select id="returnOrder" name="order_id" class="form-control" required>
+                            <option value="">Выберите заказ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnProduct">Товар:</label>
+                        <select id="returnProduct" name="product_id" class="form-control" required>
+                            <option value="">Выберите товар</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnQuantity">Количество:</label>
+                        <input type="number" id="returnQuantity" name="quantity" min="1" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="returnReason">Причина возврата:</label>
+                        <textarea id="returnReason" name="reason" rows="3" required class="form-control" placeholder="Опишите причину возврата..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Создать возврат</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list"></i> Заявки на возврат</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Заказ</th>
+                            <th>Товар</th>
+                            <th>Количество</th>
+                            <th>Причина</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="returnsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- СТАТИСТИКА -->
+        <div id="stats" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> Общая статистика</h3>
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2)">
+                        <h4>Товары</h4>
+                        <div class="stat-number" id="totalProducts">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c)">
+                        <h4>Заказы</h4>
+                        <div class="stat-number" id="totalOrders">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe)">
+                        <h4>Клиенты</h4>
+                        <div class="stat-number" id="totalCustomers">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b, #38f9d7)">
+                        <h4>Выручка</h4>
+                        <div class="stat-number" id="totalRevenue">0 ₽</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a, #fee140)">
+                        <h4>Возвраты</h4>
+                        <div class="stat-number" id="pendingReturns">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-chart-pie"></i> Статистика по категориям</h3>
+                <div id="categoryStats"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПОДКЛЮЧЕНИЕ СКРИПТОВ -->
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <!-- МОДУЛИ -->
+    <script src="js/modules/warehouse.js"></script>
+    <script src="js/modules/finance.js"></script>
+    <script src="js/modules/crm.js"></script>
+    <script src="js/modules/procurement.js"></script>
+    <script src="js/modules/notifications.js"></script>
+    <script src="js/modules/documents.js"></script>
+    <script src="js/modules/erp-advanced.js"></script>
+    <script src="js/modules/security.js"></script>
+    <script src="js/modules/barcode.js"></script>
+    <script src="js/db-update.js"></script>
+    
+    <!-- ОСНОВНОЙ СКРИПТ -->
+    <script src="js/admin.js"></script>
+    
+    <script>
+        // Глобальные переменные
+        let currentUser = null;
+        let plChart = null;
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+            setupTabs();
+            loadDashboardData();
+            
+            // Загружаем данные для активной вкладки
+            const activeTab = document.querySelector('.tab.active');
+            if (activeTab) {
+                loadTabData(activeTab.getAttribute('data-tab'));
+            }
+        });
+        
+        // Проверка авторизации
+        function checkAdminAuth() {
+            currentUser = Utils.getItem('currentUser');
+            
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            document.getElementById('adminEmail').textContent = currentUser.email;
+            return true;
+        }
+        
+        // Настройка вкладок
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Деактивируем все вкладки
+                    tabs.forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Активируем выбранную
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    const tabContent = document.getElementById(tabId);
+                    
+                    if (tabContent) {
+                        tabContent.classList.add('active');
+                        loadTabData(tabId);
+                    }
+                });
+            });
+        }
+        
+        // Загрузка данных для вкладки
+        function loadTabData(tabId) {
+            setTimeout(() => {
+                switch(tabId) {
+                    case 'dashboard':
+                        loadDashboardData();
+                        break;
+                    case 'warehouses':
+                        if (typeof loadWarehousesData === 'function') loadWarehousesData();
+                        if (typeof loadBarcodeTable === 'function') loadBarcodeTable();
+                        break;
+                    case 'finance':
+                        if (typeof loadFinanceData === 'function') loadFinanceData();
+                        break;
+                    case 'crm':
+                        if (typeof loadCRMData === 'function') loadCRMData();
+                        break;
+                    case 'procurement':
+                        if (typeof loadProcurementData === 'function') loadProcurementData();
+                        break;
+                    case 'documents':
+                        if (typeof loadDocumentsData === 'function') loadDocumentsData();
+                        break;
+                    case 'notifications':
+                        if (typeof loadNotificationsData === 'function') loadNotificationsData();
+                        break;
+                    case 'security':
+                        if (typeof loadSecurityData === 'function') loadSecurityData();
+                        break;
+                    case 'products':
+                        if (typeof loadProducts === 'function') loadProducts();
+                        if (typeof loadSuppliers === 'function') loadSuppliers();
+                        if (typeof loadImageGallery === 'function') loadImageGallery();
+                        break;
+                    case 'customers':
+                        if (typeof loadCustomers === 'function') loadCustomers();
+                        break;
+                    case 'suppliers':
+                        if (typeof loadSuppliersList === 'function') loadSuppliersList();
+                        break;
+                    case 'orders':
+                        if (typeof loadOrders === 'function') loadOrders();
+                        break;
+                    case 'returns':
+                        if (typeof loadReturns === 'function') loadReturns();
+                        break;
+                    case 'stats':
+                        if (typeof loadStatistics === 'function') loadStatistics();
+                        break;
+                }
+            }, 100);
+        }
+        
+        // Загрузка данных для дашборда
+        function loadDashboardData() {
+            document.getElementById('revenueToday').textContent = 
+                Utils.formatPrice(Math.floor(Math.random() * 100000));
+            document.getElementById('ordersToday').textContent = 
+                Math.floor(Math.random() * 20);
+            document.getElementById('activeCustomers').textContent = 
+                DB.getCustomers().length;
+            
+            const totalStock = typeof WarehouseManagerInstance !== 'undefined' ? 
+                WarehouseManagerInstance.inventory.reduce((sum, i) => sum + i.quantity, 0) : 0;
+            document.getElementById('totalStock').textContent = totalStock;
+            
+            // Загружаем последние действия
+            loadRecentActivities();
+        }
+        
+        // Загрузка последних действий
+        function loadRecentActivities() {
+            const activitiesDiv = document.getElementById('recentActivities');
+            if (!activitiesDiv) return;
+            
+            const logs = typeof SecurityAuditInstance !== 'undefined' ? 
+                SecurityAuditInstance.getLogs({ limit: 10 }) : [];
+            
+            if (logs.length === 0) {
+                activitiesDiv.innerHTML = '<div class="empty-table-message">Нет действий</div>';
+                return;
+            }
+            
+            activitiesDiv.innerHTML = '';
+            logs.forEach(log => {
+                activitiesDiv.innerHTML += `
+                    <div class="log-entry">
+                        <small style="color: #666;">[${new Date(log.timestamp).toLocaleString()}]</small>
+                        <strong>${log.user_email}</strong> - ${log.action}
+                    </div>
+                `;
+            });
+        }
+        
+        // ========== ФУНКЦИИ ДЛЯ СКЛАДОВ ==========
+        
+        function loadWarehousesData() {
+            if (typeof WarehouseManagerInstance === 'undefined') return;
+            
+            const warehouses = WarehouseManagerInstance.getWarehouses();
+            const tbody = document.getElementById('warehousesTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            if (warehouses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-table-message">Нет складов</td></tr>';
+                return;
+            }
+            
+            warehouses.forEach(w => {
+                const stats = WarehouseManagerInstance.getWarehouseStats(w.id);
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${w.name}</strong></td>
+                        <td>${w.code}</td>
+                        <td>${w.address}</td>
+                        <td>${w.manager}</td>
+                        <td>${stats.total_items}</td>
+                        <td>${stats.fill_percent}%</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editWarehouse('${w.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteWarehouse('${w.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            // Загружаем перемещения
+            const movements = WarehouseManagerInstance.getMovements({ limit: 10 });
+            const movementsTbody = document.getElementById('movementsTable');
+            if (movementsTbody) {
+                movementsTbody.innerHTML = '';
+                
+                if (movements.length === 0) {
+                    movementsTbody.innerHTML = '<tr><td colspan="6" class="empty-table-message">Нет перемещений</td></tr>';
+                    return;
+                }
+                
+                movements.forEach(m => {
+                    const fromWarehouse = WarehouseManagerInstance.getWarehouse(m.from_warehouse);
+                    const toWarehouse = WarehouseManagerInstance.getWarehouse(m.to_warehouse);
+                    movementsTbody.innerHTML += `
+                        <tr>
+                            <td>${new Date(m.created_at).toLocaleString()}</td>
+                            <td>${m.product_id}</td>
+                            <td>${fromWarehouse?.name || '—'}</td>
+                            <td>${toWarehouse?.name || '—'}</td>
+                            <td>${m.quantity}</td>
+                            <td>${m.reason || '—'}</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+        
+        function loadBarcodeTable() {
+            if (typeof WarehouseManagerInstance === 'undefined') return;
+            
+            const products = DB.getProducts();
+            const tbody = document.getElementById('barcodeTable');
+            
+            if (!tbody) return;
+            
+            if (!products || products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-table-message">Нет товаров</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            products.forEach(product => {
+                // Генерируем штрих-код если его нет
+                if (!product.barcode && WarehouseManagerInstance) {
+                    product.barcode = WarehouseManagerInstance.generateBarcode(product.id);
+                    DB.updateProduct(product.id, { barcode: product.barcode });
+                }
+                
+                // Генерируем артикул если его нет
+                if (!product.sku) {
+                    product.sku = 'SKU-' + product.id.replace('prod-', '');
+                    DB.updateProduct(product.id, { sku: product.sku });
+                }
+                
+                // QR-код
+                const qrUrl = WarehouseManagerInstance ? 
+                    WarehouseManagerInstance.generateQRCode(product.id) : 
+                    `https://chart.googleapis.com/chart?chs=50x50&cht=qr&chl=${encodeURIComponent(product.id)}`;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <strong>${product.name}</strong><br>
+                        <small style="color: #666;">${product.category || '—'}</small>
+                    </td>
+                    <td><code>${product.sku || '—'}</code></td>
+                    <td>
+                        <span class="barcode-font">${product.barcode || '—'}</span><br>
+                        <small style="color: #999; font-size: 10px;">${product.barcode || ''}</small>
+                    </td>
+                    <td>
+                        <img src="${qrUrl}" class="qr-code-mini" alt="QR" 
+                             onclick="showFullQR('${product.id}')"
+                             title="Нажмите для увеличения">
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="printSingleLabel('${product.id}')">
+                            🏷️
+                        </button>
+                        <button class="btn btn-sm btn-info" onclick="copyBarcode('${product.barcode}')">
+                            📋
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        function showAddWarehouseModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span onclick="this.closest('.modal').remove()" style="float: right; cursor: pointer; font-size: 24px;">&times;</span>
+                    <h3><i class="fas fa-plus"></i> Добавить склад</h3>
+                    <form id="addWarehouseForm">
+                        <div class="form-group">
+                            <label>Название склада:</label>
+                            <input type="text" id="whName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Код склада:</label>
+                            <input type="text" id="whCode" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Адрес:</label>
+                            <input type="text" id="whAddress" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Заведующий:</label>
+                            <input type="text" id="whManager" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон:</label>
+                            <input type="text" id="whPhone" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Создать</button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.modal').remove()">Отмена</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('addWarehouseForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newWarehouse = {
+                    name: document.getElementById('whName').value,
+                    code: document.getElementById('whCode').value,
+                    address: document.getElementById('whAddress').value,
+                    manager: document.getElementById('whManager').value,
+                    phone: document.getElementById('whPhone').value,
+                    type: 'main',
+                    is_active: true
+                };
+                
+                WarehouseManagerInstance.createWarehouse(newWarehouse);
+                modal.remove();
+                loadWarehousesData();
+                alert('✅ Склад добавлен');
+            });
+        }
+        
+        function showTransferModal() {
+            const products = DB.getProducts();
+            const warehouses = WarehouseManagerInstance.getWarehouses(true);
+            
+            let productOptions = '<option value="">Выберите товар</option>';
+            products.forEach(p => {
+                productOptions += `<option value="${p.id}">${p.name}</option>`;
+            });
+            
+            let warehouseOptions = '';
+            warehouses.forEach(w => {
+                warehouseOptions += `<option value="${w.id}">${w.name}</option>`;
+            });
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span onclick="this.closest('.modal').remove()" style="float: right; cursor: pointer;">&times;</span>
+                    <h3><i class="fas fa-exchange-alt"></i> Переместить товар</h3>
+                    <form id="transferForm">
+                        <div class="form-group">
+                            <label>Товар:</label>
+                            <select id="transferProduct" class="form-control" required>${productOptions}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Откуда:</label>
+                            <select id="transferFrom" class="form-control" required>${warehouseOptions}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Куда:</label>
+                            <select id="transferTo" class="form-control" required>${warehouseOptions}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Количество:</label>
+                            <input type="number" id="transferQuantity" min="1" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Причина:</label>
+                            <input type="text" id="transferReason" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Переместить</button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.modal').remove()">Отмена</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('transferForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const fromId = document.getElementById('transferFrom').value;
+                const toId = document.getElementById('transferTo').value;
+                const productId = document.getElementById('transferProduct').value;
+                const quantity = parseInt(document.getElementById('transferQuantity').value);
+                const reason = document.getElementById('transferReason').value;
+                
+                if (fromId === toId) {
+                    alert('❌ Склады должны быть разными');
+                    return;
+                }
+                
+                try {
+                    WarehouseManagerInstance.transferStock(fromId, toId, productId, quantity, reason);
+                    modal.remove();
+                    loadWarehousesData();
+                    alert('✅ Товар перемещен');
+                } catch (error) {
+                    alert('❌ Ошибка: ' + error.message);
+                }
+            });
+        }
+        
+        function showPrintLabelsModal() {
+            const products = DB.getProducts();
+            
+            let productOptions = '';
+            products.forEach(p => {
+                productOptions += `
+                    <div style="margin: 5px 0;">
+                        <label>
+                            <input type="checkbox" class="product-checkbox" value="${p.id}">
+                            ${p.name} - ${Utils.formatPrice(p.price)}
+                        </label>
+                    </div>
+                `;
+            });
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span onclick="this.closest('.modal').remove()" style="float: right; cursor: pointer;">&times;</span>
+                    <h3><i class="fas fa-print"></i> Печать этикеток</h3>
+                    <form id="printLabelsForm">
+                        <div class="form-group">
+                            <label>Выберите товары:</label>
+                            <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;">
+                                ${productOptions}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Количество копий:</label>
+                            <input type="number" id="printCopies" value="1" min="1" max="10" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="printWithPrice" checked> Печатать цену
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Печать</button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.modal').remove()">Отмена</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('printLabelsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const selected = Array.from(document.querySelectorAll('.product-checkbox:checked'))
+                    .map(cb => cb.value);
+                const copies = parseInt(document.getElementById('printCopies').value);
+                
+                if (selected.length === 0) {
+                    alert('❌ Выберите хотя бы один товар');
+                    return;
+                }
+                
+                WarehouseManagerInstance.printLabels(selected, copies);
+                modal.remove();
+            });
+        }
+        
+        function showGenerateBarcodeModal() {
+            const products = DB.getProducts().filter(p => !p.barcode);
+            
+            if (products.length === 0) {
+                alert('✅ У всех товаров уже есть штрих-коды');
+                return;
+            }
+            
+            if (confirm(`Сгенерировать штрих-коды для ${products.length} товаров?`)) {
+                products.forEach(product => {
+                    const barcode = WarehouseManagerInstance.generateBarcode(product.id);
+                    DB.updateProduct(product.id, { barcode: barcode });
+                });
+                
+                alert(`✅ Сгенерировано ${products.length} штрих-кодов`);
+                loadBarcodeTable();
+            }
+        }
+        
+        function startInventoryScan() {
+            alert('📸 Режим инвентаризации активирован. Сканируйте QR-коды товаров.');
+            
+            const scanDiv = document.createElement('div');
+            scanDiv.id = 'scanOverlay';
+            scanDiv.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #3498db;
+                color: white;
+                padding: 20px;
+                border-radius: 10px;
+                z-index: 10000;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            `;
+            scanDiv.innerHTML = `
+                <h4><i class="fas fa-qrcode"></i> Режим инвентаризации</h4>
+                <p>Сканируйте QR-коды товаров</p>
+                <div id="scanResults"></div>
+                <button class="btn btn-danger" onclick="this.parentElement.remove()">Завершить</button>
+            `;
+            
+            document.body.appendChild(scanDiv);
+        }
+        
+        function showFullQR(productId) {
+            const product = DB.getProducts().find(p => p.id === productId);
+            if (!product) return;
+            
+            const qrUrl = WarehouseManagerInstance ? 
+                WarehouseManagerInstance.generateQRCode(productId) : 
+                `https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=${encodeURIComponent(productId)}`;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="width: 400px; text-align: center;">
+                    <span onclick="this.closest('.modal').remove()" style="float: right; cursor: pointer;">&times;</span>
+                    <h3>${product.name}</h3>
+                    <img src="${qrUrl}" style="width: 250px; height: 250px; margin: 20px auto;">
+                    <p><strong>Штрих-код:</strong> ${product.barcode || '—'}</p>
+                    <p><strong>Артикул:</strong> ${product.sku || '—'}</p>
+                    <p><strong>Цена:</strong> ${Utils.formatPrice(product.price)}</p>
+                    <button class="btn btn-primary" onclick="this.closest('.modal').remove()">Закрыть</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+        
+        function printSingleLabel(productId) {
+            if (WarehouseManagerInstance) {
+                WarehouseManagerInstance.printLabels([productId], 1);
+            }
+        }
+        
+        function copyBarcode(barcode) {
+            if (!barcode) {
+                alert('❌ Нет штрих-кода для копирования');
+                return;
+            }
+            
+            navigator.clipboard.writeText(barcode).then(() => {
+                alert('✅ Штрих-код скопирован: ' + barcode);
+            }).catch(() => {
+                alert('❌ Ошибка копирования');
+            });
+        }
+        
+        function editWarehouse(id) {
+            alert('Редактирование склада: ' + id);
+        }
+        
+        function deleteWarehouse(id) {
+            if (confirm('Удалить склад?')) {
+                WarehouseManagerInstance.deleteWarehouse(id);
+                loadWarehousesData();
+            }
+        }
+        
+        // ========== ФИНАНСОВЫЕ ФУНКЦИИ ==========
+        
+        function loadFinanceData() {
+            if (typeof FinanceManagerInstance === 'undefined') {
+                console.error('Finance module not loaded');
+                return;
+            }
+            
+            const stats = FinanceManagerInstance.getStats();
+            
+            document.getElementById('currentBalance').textContent = Utils.formatPrice(stats.current_balance);
+            document.getElementById('monthRevenue').textContent = Utils.formatPrice(stats.month.revenue);
+            document.getElementById('monthExpenses').textContent = Utils.formatPrice(stats.month.expenses);
+            document.getElementById('monthProfit').textContent = Utils.formatPrice(stats.month.profit);
+            
+            loadProfitLoss();
+            loadPaymentCalendar();
+            loadTaxCalendar();
+            loadBankAccounts();
+            loadTransactions();
+        }
+        
+        function loadProfitLoss() {
+            const period = document.getElementById('plPeriod')?.value || 'month';
+            let start, end;
+            
+            switch(period) {
+                case 'month':
+                    start = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+                    end = new Date();
+                    break;
+                case 'quarter':
+                    const quarter = Math.floor(new Date().getMonth() / 3);
+                    start = new Date(new Date().getFullYear(), quarter * 3, 1);
+                    end = new Date();
+                    break;
+                case 'year':
+                    start = new Date(new Date().getFullYear(), 0, 1);
+                    end = new Date();
+                    break;
+                default:
+                    start = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+                    end = new Date();
+            }
+            
+            const report = FinanceManagerInstance.getProfitLoss(start, end);
+            
+            const tbody = document.getElementById('profitLossTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = `
+                <tr>
+                    <td><strong>Выручка</strong></td>
+                    <td>${Utils.formatPrice(report.revenue.total)}</td>
+                    <td>100%</td>
+                </tr>
+                <tr>
+                    <td>— Расходы</td>
+                    <td>${Utils.formatPrice(report.expenses.total)}</td>
+                    <td>${((report.expenses.total / report.revenue.total) * 100).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td>— Налоги</td>
+                    <td>${Utils.formatPrice(report.taxes)}</td>
+                    <td>${((report.taxes / report.revenue.total) * 100).toFixed(1)}%</td>
+                </tr>
+                <tr style="background: #f0f0f0; font-weight: bold;">
+                    <td>Чистая прибыль</td>
+                    <td>${Utils.formatPrice(report.net_profit)}</td>
+                    <td>${report.margin}</td>
+                </tr>
+            `;
+            
+            // Добавляем разбивку по категориям
+            let categoriesHtml = '';
+            Object.entries(report.expenses.by_category).forEach(([cat, amount]) => {
+                categoriesHtml += `
+                    <tr>
+                        <td style="padding-left: 30px;">↳ ${cat}</td>
+                        <td>${Utils.formatPrice(amount)}</td>
+                        <td>${((amount / report.expenses.total) * 100).toFixed(1)}%</td>
+                    </tr>
+                `;
+            });
+            
+            if (categoriesHtml) {
+                tbody.innerHTML += categoriesHtml;
+            }
+            
+            // Обновляем график
+            updateProfitLossChart(report);
+        }
+        
+        function updateProfitLossChart(report) {
+            const ctx = document.getElementById('plChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            if (plChart) {
+                plChart.destroy();
+            }
+            
+            plChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Выручка', 'Расходы', 'Налоги', 'Прибыль'],
+                    datasets: [{
+                        data: [
+                            report.revenue.total,
+                            report.expenses.total,
+                            report.taxes,
+                            report.net_profit
+                        ],
+                        backgroundColor: [
+                            '#3498db',
+                            '#e74c3c',
+                            '#f39c12',
+                            '#27ae60'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        function loadPaymentCalendar() {
+            const calendar = FinanceManagerInstance.getPaymentCalendar(7);
+            const tbody = document.getElementById('calendarTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            calendar.forEach(day => {
+                const balanceClass = day.balance < 0 ? 'status-cancelled' : 'status-completed';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${day.date}</td>
+                        <td>${day.weekday}</td>
+                        <td class="status-completed">+${Utils.formatPrice(day.incoming)}</td>
+                        <td class="status-cancelled">-${Utils.formatPrice(day.outgoing)}</td>
+                        <td class="${balanceClass}">${Utils.formatPrice(day.balance)}</td>
+                    </tr>
+                `;
+            });
+        }
+        
+        function loadTaxCalendar() {
+            const taxes = FinanceManagerInstance.getTaxCalendar();
+            const tbody = document.getElementById('taxCalendarTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            taxes.forEach(tax => {
+                const statusClass = tax.status === 'urgent' ? 'status-cancelled' : 
+                                   tax.status === 'warning' ? 'status-pending' : '';
+                const statusText = tax.status === 'urgent' ? '⚠️ Срочно' :
+                                  tax.status === 'warning' ? '⚡ Скоро' : '✅ В норме';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${tax.name}</td>
+                        <td>${tax.date}</td>
+                        <td>${Utils.formatPrice(tax.amount)}</td>
+                        <td>${tax.days_left}</td>
+                        <td class="${statusClass}">${statusText}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="markTaxPaid('${tax.name}')">
+                                <i class="fas fa-check"></i> Оплачено
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        function loadBankAccounts() {
+            const accounts = FinanceManagerInstance.bankAccounts;
+            const tbody = document.getElementById('bankAccountsTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            accounts.forEach(acc => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${acc.name}</strong></td>
+                        <td>${acc.bank}</td>
+                        <td><code>${acc.account}</code></td>
+                        <td>${Utils.formatPrice(acc.balance)}</td>
+                        <td>${acc.currency}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editAccount('${acc.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-info" onclick="showStatement('${acc.id}')">
+                                <i class="fas fa-file-invoice"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        function loadTransactions() {
+            const transactions = FinanceManagerInstance.getTransactions({ limit: 20 });
+            const tbody = document.getElementById('transactionsTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            transactions.forEach(t => {
+                const category = FinanceManagerInstance.categories.find(c => c.id === t.category_id);
+                const account = FinanceManagerInstance.bankAccounts.find(a => a.id === t.account_id);
+                const typeClass = t.type === 'income' ? 'status-completed' : 'status-cancelled';
+                const sign = t.type === 'income' ? '+' : '-';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${new Date(t.date).toLocaleDateString()}</td>
+                        <td>${account?.name || '—'}</td>
+                        <td>${category?.name || '—'}</td>
+                        <td>${t.description || '—'}</td>
+                        <td class="${typeClass}">${sign} ${Utils.formatPrice(t.amount)}</td>
+                        <td>${t.type === 'income' ? '💰 Доход' : '💸 Расход'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="deleteTransaction('${t.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        function showAddAccountModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span onclick="this.closest('.modal').remove()" style="float: right; cursor: pointer; font-size: 24px;">&times;</span>
+                    <h3><i class="fas fa-plus"></i> Добавить банковский счет</h3>
+                    <form id="addAccountForm">
+                        <div class="form-group">
+                            <label>Название счета:</label>
+                            <input type="text" id="accName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Банк:</label>
+                            <input type="text" id="accBank" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Номер счета:</label>
+                            <input type="text" id="accNumber" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>БИК:</label>
+                            <input type="text" id="accBic" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Начальный баланс:</label>
+                            <input type="number" id="accBalance" class="form-control" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Валюта:</label>
+                            <select id="accCurrency" class="form-control">
+                                <option value="RUB">RUB</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Создать</button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.modal').remove()">Отмена</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('addAccountForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newAccount = {
+                    name: document.getElementById('accName').value,
+                    bank: document.getElementById('accBank').value,
+                    account: document.getElementById('accNumber').value,
+                    bic: document.getElementById('accBic').value,
+                    balance: parseFloat(document.getElementById('accBalance').value),
+                    currency: document.getElementById('accCurrency').value,
+                    is_active: true
+                };
+                
+                FinanceManagerInstance.bankAccounts.push({
+                    id: 'bank-' + Date.now(),
+                    ...newAccount
+                });
+                
+                FinanceManagerInstance.saveData();
+                modal.remove();
+                loadBankAccounts();
+                alert('✅ Счет добавлен');
+            });
+        }
+        
+        function showAddTransactionModal() {
+            const accounts = FinanceManagerInstance.bankAccounts;
+            const categories = FinanceManagerInstance.categories;
+            
+            let accountOptions = '';
+            accounts.forEach(a => {
+                accountOptions += `<option value="${a.id}">${a.name} (${a.balance} ${a.currency})</option>`;
+            });
+            
+            let categoryOptions = '';
+            categories.forEach(c => {
+                categoryOptions += `<option value="${c.id}">${c.name}</option>`;
+            });
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span onclick="this.closest('.modal').remove()" style="float: right; cursor: pointer;">&times;</span>
+                    <h3><i class="fas fa-plus"></i> Добавить операцию</h3>
+                    <form id="addTransactionForm">
+                        <div class="form-group">
+                            <label>Тип операции:</label>
+                            <select id="transType" class="form-control" onchange="toggleTransactionType()">
+                                <option value="income">💰 Доход</option>
+                                <option value="expense">💸 Расход</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Счет:</label>
+                            <select id="transAccount" class="form-control" required>${accountOptions}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Категория:</label>
+                            <select id="transCategory" class="form-control" required>${categoryOptions}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Сумма:</label>
+                            <input type="number" id="transAmount" step="0.01" min="0" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Дата:</label>
+                            <input type="date" id="transDate" class="form-control" value="${new Date().toISOString().split('T')[0]}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Описание:</label>
+                            <input type="text" id="transDesc" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Контрагент:</label>
+                            <input type="text" id="transCounterparty" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.modal').remove()">Отмена</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('addTransactionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const transaction = {
+                    account_id: document.getElementById('transAccount').value,
+                    category_id: document.getElementById('transCategory').value,
+                    type: document.getElementById('transType').value,
+                    amount: parseFloat(document.getElementById('transAmount').value),
+                    date: document.getElementById('transDate').value,
+                    description: document.getElementById('transDesc').value,
+                    counterparty: document.getElementById('transCounterparty').value
+                };
+                
+                FinanceManagerInstance.addTransaction(transaction);
+                modal.remove();
+                loadTransactions();
+                loadBankAccounts();
+                loadFinanceData();
+                alert('✅ Операция добавлена');
+            });
+        }
+        
+        function showImportStatementModal() {
+            const accounts = FinanceManagerInstance.bankAccounts;
+            
+            let accountOptions = '';
+            accounts.forEach(a => {
+                accountOptions += `<option value="${a.id}">${a.name}</option>`;
+            });
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span onclick="this.closest('.modal').remove()" style="float: right; cursor: pointer;">&times;</span>
+                    <h3><i class="fas fa-file-import"></i> Импорт банковской выписки</h3>
+                    <form id="importStatementForm">
+                        <div class="form-group">
+                            <label>Счет:</label>
+                            <select id="importAccount" class="form-control" required>${accountOptions}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Формат файла:</label>
+                            <select id="importFormat" class="form-control">
+                                <option value="1c">1С (txt)</option>
+                                <option value="excel">Excel (xlsx)</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Выберите файл:</label>
+                            <input type="file" id="importFile" class="form-control" accept=".txt,.csv,.xlsx">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Импортировать</button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.modal').remove()">Отмена</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('importStatementForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Здесь должна быть реальная обработка файла
+                alert('⚠️ Демо-режим: импорт будет доступен в следующей версии');
+                modal.remove();
+            });
+        }
+        
+        function showProfitLossReport() {
+            const report = FinanceManagerInstance.getProfitLoss(
+                new Date(new Date().getFullYear(), 0, 1),
+                new Date()
+            );
+            
+            alert(`
+📊 ОТЧЕТ О ПРИБЫЛЯХ И УБЫТКАХ
+📅 Период: ${report.period.from} - ${report.period.to}
+
+💰 ВЫРУЧКА: ${Utils.formatPrice(report.revenue.total)}
+💸 РАСХОДЫ: ${Utils.formatPrice(report.expenses.total)}
+📉 НАЛОГИ: ${Utils.formatPrice(report.taxes)}
+📈 ЧИСТАЯ ПРИБЫЛЬ: ${Utils.formatPrice(report.net_profit)}
+📊 РЕНТАБЕЛЬНОСТЬ: ${report.margin}
+
+По категориям расходов:
+${Object.entries(report.expenses.by_category).map(([cat, amt]) => 
+    `  • ${cat}: ${Utils.formatPrice(amt)}`
+).join('\n')}
+            `);
+        }
+        
+        function exportProfitLoss() {
+            alert('📥 Экспорт в Excel будет доступен в следующей версии');
+        }
+        
+        function markTaxPaid(taxName) {
+            if (confirm(`Отметить налог "${taxName}" как оплаченный?`)) {
+                alert('✅ Налог отмечен как оплаченный');
+                loadTaxCalendar();
+            }
+        }
+        
+        function editAccount(id) {
+            alert('✏️ Редактирование счета: ' + id);
+        }
+        
+        function showStatement(id) {
+            alert('📄 Выписка по счету будет доступна в следующей версии');
+        }
+        
+        function deleteTransaction(id) {
+            if (confirm('Удалить операцию?')) {
+                FinanceManagerInstance.transactions = 
+                    FinanceManagerInstance.transactions.filter(t => t.id !== id);
+                FinanceManagerInstance.saveData();
+                loadTransactions();
+                loadBankAccounts();
+                loadFinanceData();
+            }
+        }
+        
+        function toggleTransactionType() {
+            // Функция для переключения типа операции
+        }
+        
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        
+        function createQuickOrder() {
+            alert('Функция быстрого заказа будет доступна в следующем обновлении');
+        }
+        
+        function checkLowStock() {
+            if (typeof ProcurementManagerInstance === 'undefined') {
+                alert('Модуль закупок не загружен');
+                return;
+            }
+            
+            const needs = ProcurementManagerInstance.analyzeNeeds();
+            const critical = needs.filter(n => n.priority === 'high');
+            
+            if (critical.length > 0) {
+                let message = 'Товары с критическим остатком:\n';
+                critical.forEach(item => {
+                    message += `- ${item.product_name}: осталось ${item.available} шт.\n`;
+                });
+                alert(message);
+            } else {
+                alert('✅ Все товары в норме');
+            }
+        }
+        
+        function syncAllERP() {
+            if (typeof AdvancedERPIntegrationInstance === 'undefined') {
+                alert('Модуль ERP не загружен');
+                return;
+            }
+            
+            const connections = AdvancedERPIntegrationInstance.connections;
+            
+            if (connections.length === 0) {
+                alert('❌ Нет настроенных подключений к ERP');
+                return;
+            }
+            
+            connections.forEach(conn => {
+                if (conn.is_active) {
+                    AdvancedERPIntegrationInstance.fullSync(conn.id);
+                }
+            });
+            
+            alert('🚀 Синхронизация запущена. Проверьте логи.');
+        }
+        
+        function backupNow() {
+            if (typeof SecurityAuditInstance === 'undefined') {
+                alert('Модуль безопасности не загружен');
+                return;
+            }
+            
+            const backup = SecurityAuditInstance.backupData();
+            alert(`✅ Бэкап создан: ${new Date(backup.timestamp).toLocaleString()}`);
+        }
+        
+        function markAllAsRead() {
+            if (typeof NotificationSystemInstance === 'undefined') return;
+            
+            const userRole = currentUser?.role || 'admin';
+            NotificationSystemInstance.markAllAsRead(userRole);
+            alert('✅ Все уведомления отмечены как прочитанные');
+        }
+        
+        function showAddSegmentModal() {
+            alert('Функция добавления сегмента будет доступна позже');
+        }
+        
+        function showNewSupplierOrderModal() {
+            alert('Функция создания заказа поставщику будет доступна позже');
+        }
+        
+        function selectOrderForDocument(type) {
+            alert('Выберите заказ для создания документа');
+        }
+        
+        function generateContract() {
+            alert('Выберите клиента для создания договора');
+        }
+        
+        function showAddRoleModal() {
+            alert('Функция добавления роли будет доступна позже');
+        }
+        
+        function showRestoreModal() {
+            alert('Функция восстановления из бэкапа будет доступна позже');
+        }
+        
+        // Функции очистки форм (заглушки)
+        function clearProductForm() { if (typeof window.clearProductForm === 'function') window.clearProductForm(); }
+        function clearCustomerForm() { if (typeof window.clearCustomerForm === 'function') window.clearCustomerForm(); }
+        function clearSupplierForm() { if (typeof window.clearSupplierForm === 'function') window.clearSupplierForm(); }
+        
+        // Выход
+        document.getElementById('logoutBtn')?.addEventListener('click', function() {
+            Utils.removeItem('currentUser');
+            window.location.href = 'login.html';
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+// Простой и надёжный QR-код для входа
+window.showQRCodeModal = function() {
+    var url = prompt('Введите адрес сайта для QR-кода:', window.location.href);
+    if (!url) return;
+    
+    var oldModal = document.getElementById('myQRModal');
+    if (oldModal) oldModal.remove();
+    
+    var modal = document.createElement('div');
+    modal.id = 'myQRModal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:center;justify-content:center';
+    
+    var content = document.createElement('div');
+    content.style.cssText = 'background:white;padding:20px;border-radius:10px;text-align:center;max-width:350px';
+    content.innerHTML = '<h3>QR-код для входа</h3><p>Отсканируйте камерой телефона</p><div id="qrCodeHere"></div><p><strong>Или введите адрес:</strong><br><code style="font-size:12px;word-break:break-all;">'+url+'</code></p><button onclick="closeQRModal()" style="margin-top:10px;padding:8px 20px;background:#e74c3c;color:white;border:none;border-radius:5px;cursor:pointer">Закрыть</button>';
+    
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+    
+    new QRCode(document.getElementById('qrCodeHere'), {
+        text: url,
+        width: 200,
+        height: 200
+    });
+};
+
+window.closeQRModal = function() {
+    var m = document.getElementById('myQRModal');
+    if (m) m.remove();
+};
+</script>
+
+</body>
+</html>

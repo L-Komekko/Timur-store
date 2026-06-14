@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimurStore - Интернет-магазин электроники</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="bg-shape shape-1"></div>
+        <div class="bg-shape shape-2"></div>
+        <div class="bg-shape shape-3"></div>
+        <div class="bg-shape shape-4"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-laptop-code"></i>
+                <span>TimurStore</span>
+            </div>
+            <div class="nav-links">
+                <a href="login.html" class="nav-link btn-hover">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Вход
+                </a>
+                <a href="register.html" class="nav-link btn-hover">
+                    <i class="fas fa-user-plus"></i>
+                    Регистрация
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1 class="hero-title">
+                        <span class="title-part">Добро пожаловать в</span>
+                        <span class="title-highlight">TimurStore</span>
+                    </h1>
+                    <p class="hero-subtitle">Лучшая электроника и техника по доступным ценам</p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-users"></i>
+                            <span>1000+ довольных клиентов</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-box"></i>
+                            <span>500+ товаров в каталоге</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-shipping-fast"></i>
+                            <span>Быстрая доставка</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="floating-products">
+                        <div class="product-card floating-card-1">
+                            <i class="fas fa-laptop"></i>
+                            <span>Ноутбуки</span>
+                        </div>
+                        <div class="product-card floating-card-2">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>Телефоны</span>
+                        </div>
+                        <div class="product-card floating-card-3">
+                            <i class="fas fa-headphones"></i>
+                            <span>Гаджеты</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <h2 class="section-title">Почему выбирают нас?</h2>
+            <div class="features-grid">
+                <div class="feature-card" data-aos="fade-up">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Гарантия качества</h3>
+                    <p>Все товары проходят тщательную проверку перед отправкой</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Быстрая доставка</h3>
+                    <p>Доставка по всей России за 1-3 дня</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>Поддержка 24/7</h3>
+                    <p>Круглосуточная поддержка наших клиентов</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-icon">
+                        <i class="fas fa-undo"></i>
+                    </div>
+                    <h3>Легкий возврат</h3>
+                    <p>Возврат товара в течение 30 дней</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Popular Products Preview -->
+        <section class="products-preview">
+            <h2 class="section-title">Популярные товары</h2>
+            <div class="products-grid" id="popularProducts">
+                <!-- Products will be loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="cta-content">
+                <h2>Готовы начать покупки?</h2>
+                <p>Присоединяйтесь к тысячам довольных клиентов</p>
+                <div class="cta-buttons">
+                    <a href="register.html" class="btn btn-primary btn-large btn-hover">
+                        <i class="fas fa-rocket"></i>
+                        Начать сейчас
+                    </a>
+                    <a href="login.html" class="btn btn-outline btn-large btn-hover">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Войти в аккаунт
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-laptop-code"></i> TimurStore</h3>
+                    <p>Ваш надежный партнер в мире технологий и электроники</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p><i class="fas fa-phone"></i> +7 (495) 123-45-67</p>
+                    <p><i class="fas fa-envelope"></i> info@timurstore.ru</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Мы в соцсетях</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-vk"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 TimurStore. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/utils.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>
